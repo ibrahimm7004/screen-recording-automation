@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact – Athens Theme</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #202124;
+    }
+    /* Black bar to cover real Chrome bar */
+    .chrome-black-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: #18191a;
+      z-index: 2000;
+      pointer-events: none;
+    }
+    .chrome-interface {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 2100;
+      background: #202124;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .window-controls {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      z-index: 2200;
+    }
+    .window-control {
+      width: 32px; height: 32px;
+      border: none;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      border-radius: 4px;
+      margin: 0;
+      padding: 0;
+    }
+    .window-control svg {
+      width: 18px; height: 18px;
+      color: #b0b3b8;
+    }
+    .window-control:hover { background: #e3e3e3; }
+    .window-control.close:hover { background: #d32f2f; }
+    .window-control.close svg { color: #fff; }
+    .profile-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: #5f6368;
+      display: flex; align-items: center; justify-content: center;
+      margin-left: 8px;
+    }
+    .profile-icon svg {
+      width: 20px; height: 20px;
+      color: #fff;
+    }
+    /* Tab Bar */
+    .tab-bar {
+      height: 40px;
+      background: #202124;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 8px;
+      border-bottom: 1px solid #35363a;
+      position: relative;
+    }
+    .tab {
+      display: flex;
+      align-items: center;
+      background: #292a2d;
+      border-radius: 8px 8px 0 0;
+      margin-right: 2px;
+      padding: 0 16px 0 8px;
+      height: 32px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+      border: 1px solid #35363a;
+      border-bottom: none;
+      position: relative;
+      min-width: 200px;
+      max-width: 300px;
+    }
+    .tab.active {
+      background: #32343a;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .tab-favicon {
+      width: 16px; height: 16px;
+      margin-right: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tab-favicon img {
+      width: 16px; height: 16px; border-radius: 2px;
+    }
+    .tab-title {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+    .tab-close {
+      width: 16px; height: 16px;
+      margin-left: 8px;
+      background: transparent;
+      border: none;
+      color: #9aa0a6;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .tab-close:hover { background: #5f6368; color: #fff; }
+    .new-tab {
+      width: 32px; height: 32px;
+      margin-left: 4px;
+      background: transparent;
+      border: none;
+      color: #9aa0a6;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .new-tab:hover { background: #35363a; color: #fff; }
+    .spacer { flex: 1; }
+    /* Address Bar */
+    .address-bar {
+      height: 48px;
+      background: #202124;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 8px;
+    }
+    .nav-button {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      color: #9aa0a6;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .nav-button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .nav-button:hover:not(:disabled) { background: #35363a; color: #fff; }
+    .address-input-container {
+      flex: 1;
+      height: 36px;
+      background: #292a2d;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border: 1px solid #35363a;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      margin: 0 8px;
+      min-width: 0;
+      position: relative;
+    }
+    .address-input-container:focus-within {
+      border-color: #8ab4f8;
+      box-shadow: 0 0 0 1px #8ab4f8;
+    }
+    .address-favicon {
+      width: 18px; height: 18px;
+      margin-right: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .address-favicon img {
+      width: 18px; height: 18px; border-radius: 2px;
+    }
+    .padlock-svg {
+      width: 16px; height: 16px;
+      margin-right: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .address-url {
+      font-size: 15px;
+      color: #fff;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      letter-spacing: 0.01em;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .address-domain {
+      color: #fff;
+      font-weight: 600;
+    }
+    .address-path {
+      color: #b0b3b8;
+      font-weight: 400;
+    }
+    .bookmark-button {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      color: #9aa0a6;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      margin-left: 2px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .bookmark-button:hover { background: #35363a; color: #fff; }
+    .address-actions {
+      display: flex; align-items: center; gap: 2px;
+      margin-left: 4px;
+    }
+    .settings-button {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      color: #9aa0a6;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      margin-left: 2px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .settings-button:hover { background: #35363a; color: #fff; }
+    /* Main Content Area */
+    .main-content {
+      margin-top: 88px;
+      padding: 2rem;
+      background: #f1f3f4;
+      min-height: calc(100vh - 88px);
+    }
+    .form-container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    input[type="text"], input[type="email"], input[type="date"] {
+      padding: 0.75rem;
+      font-size: 1rem;
+      width: 100%;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="date"]:focus {
+      outline: none;
+      border-color: #8ab4f8;
+      box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.2);
+    }
+    label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #202124;
+    }
+    .checkbox-container {
+      margin-top: 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .checkbox-container input[type="checkbox"] {
+      margin-top: 0.25rem;
+    }
+    .checkbox-container label {
+      margin-bottom: 0;
+      font-weight: normal;
+      line-height: 1.4;
+    }
+    @media (max-width: 768px) {
+      .tab-title { font-size: 12px; }
+      .main-content { padding: 1rem; }
+      .form-container { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Black bar to cover real Chrome bar -->
+  <div class="chrome-black-bar"></div>
+  <!-- Chrome Browser Interface -->
+  <div class="chrome-interface">
+    <!-- Window Controls -->
+    <div class="window-controls">
+      <button class="window-control" title="Minimize">
+        <svg viewBox="0 0 18 18"><rect x="4" y="13" width="10" height="2" rx="1" fill="currentColor"/></svg>
+      </button>
+      <button class="window-control" title="Maximize">
+        <svg viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <button class="window-control close" title="Close">
+        <svg viewBox="0 0 18 18">
+          <line x1="5" y1="5" x2="13" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="13" y1="5" x2="5" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab active">
+        <span class="tab-favicon"><img src="logo.png" alt="Favicon"></span>
+        <span class="tab-title">Contact – Athens Theme</span>
+        <button class="tab-close" title="Close tab">
+          <svg width="10" height="10" viewBox="0 0 10 10">
+            <line x1="1" y1="1" x2="9" y2="9" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="9" y1="1" x2="1" y2="9" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </button>
+      </div>
+      <button class="new-tab" title="New tab">
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <line x1="9" y1="4" x2="9" y2="14" stroke="currentColor" stroke-width="2"/>
+          <line x1="4" y1="9" x2="14" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+      <div class="spacer"></div>
+    </div>
+    <!-- Address Bar -->
+    <div class="address-bar">
+      <button class="nav-button" title="Go back" disabled>
+        <svg width="20" height="20" viewBox="0 0 20 20">
+          <polyline points="13,5 7,10 13,15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="nav-button" title="Go forward" disabled>
+        <svg width="20" height="20" viewBox="0 0 20 20">
+          <polyline points="7,5 13,10 7,15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="nav-button" title="Reload this page">
+        <svg width="20" height="20" viewBox="0 0 20 20">
+          <path d="M4 10a6 6 0 1 1 2 4.47" fill="none" stroke="currentColor" stroke-width="2"/>
+          <polyline points="4 14 4 18 8 18" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+      <div class="address-input-container">
+        <span class="address-favicon"><img src="logo.png" alt="Favicon"></span>
+        <span class="padlock-svg" title="Connection is secure">
+          <svg width="14" height="14" viewBox="0 0 14 14">
+            <rect x="2" y="6" width="10" height="6" rx="1.5" fill="none" stroke="#9aa0a6" stroke-width="1"/>
+            <path d="M4 6V4.5a3.5 3.5 0 0 1 7 0V6" fill="none" stroke="#9aa0a6" stroke-width="1"/>
+          </svg>
+        </span>
+        <span class="address-url">
+          <span class="address-protocol">https://</span><span class="address-domain">demo.ovatheme.com</span><span class="address-path">/athens/contact/</span>
+        </span>
+      </div>
+      <button class="bookmark-button" title="Bookmark this page">
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <polygon points="9,3 11,7 15,7 12,10 13,14 9,12 5,14 6,10 3,7 7,7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <div class="address-actions">
+        <button class="settings-button" title="Extensions">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="2" fill="currentColor"/>
+            <circle cx="16" cy="10" r="2" fill="currentColor"/>
+            <circle cx="4" cy="10" r="2" fill="currentColor"/>
+          </svg>
+        </button>
+        <!-- Profile icon moved here, replacing the second 3-dots -->
+        <span class="profile-icon" title="Profile">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 8-4 8-4s8 0 8 4" />
+          </svg>
+        </span>
+        <!-- Vertical 3-dots menu in the original profile position -->
+        <button class="settings-button" title="Customize and control Google Chrome">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <circle cx="10" cy="4" r="2" fill="currentColor"/>
+            <circle cx="10" cy="10" r="2" fill="currentColor"/>
+            <circle cx="10" cy="16" r="2" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="form-container">
+      <h2>Contact Form</h2>
+  <form>
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" />
+    </div>
+    <div>
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" name="phone" />
+    </div>
+    <div>
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" />
+    </div>
+    <div>
+      <label for="datetime">Date</label>
+      <input type="date" id="datetime" name="datetime" />
+    </div>
+    <div class="checkbox-container">
+      <input type="checkbox" id="tcpaConsent" name="tcpaConsent" />
+      <label for="tcpaConsent">
+        I agree under the TCPA to receive marketing calls/messages. I understand this consent is not required for purchase. My electronic action is a valid signature under E-SIGN.
+      </label>
+    </div>
+  </form>
+    </div>
+  </div>
+  <script>
+    // Enhance date picker functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const dateInput = document.getElementById('datetime');
+      dateInput.addEventListener('focus', function() {
+        this.showPicker && this.showPicker();
+      });
+      dateInput.addEventListener('change', function() {
+        console.log('Date selected:', this.value);
+      });
+    });
+  </script>
+</body>
+</html>
